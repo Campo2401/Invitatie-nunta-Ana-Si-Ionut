@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Invitație Nuntă Ana & Ionut</title>
+<style>
+    body, html { margin:0; padding:0; font-family: 'Arial', sans-serif; overflow-x: hidden; background:#001100; }
+    canvas { position: fixed; top:0; left:0; z-index:-1; }
+
+    .container { 
+        max-width: 600px; 
+        margin: 0 auto; 
+        padding: 20px; 
+        text-align: center; 
+        color: #e0ffe0; 
+        background: rgba(0,0,0,0.3); 
+        border-radius: 15px; 
+        margin-top: 50px;
+    }
+
+    h1 { font-size: 2em; margin-bottom: 10px; color: #00ffcc; }
+    p { font-size: 1.1em; line-height: 1.5em; }
+    form { margin-top: 20px; display: flex; flex-direction: column; gap: 10px; }
+    input, select, button { padding: 10px; border-radius: 8px; border: none; font-size: 1em; }
+    button { background: #00ffcc; color: #002200; cursor: pointer; transition: 0.3s; }
+    button:hover { background: #00cc99; }
+
+    @media(max-width:768px){
+        .container { margin-top: 20px; padding: 15px; }
+        h1 { font-size: 1.5em; }
+    }
+</style>
+</head>
+<body>
+
+<canvas id="forest-bg"></canvas>
+
+<div class="container">
+    <h1>Invitație Nuntă Ana & Ionut</h1>
+    <p>
+        Dragilor,<br><br>
+        Ne bucurăm să vă anunțăm că începem un nou capitol împreună!<br>
+        Noi, Ana și Ionut vom spune „DA” în fața celor dragi pe <strong>7 iunie 2026</strong>.<br><br>
+        După ceremonie, vă așteptăm să sărbătorim cum se cuvine la <strong>Terra Events</strong>, unde promitem o seară plină de zâmbete, dans și amintiri frumoase.<br><br>
+        Vă așteptăm cu drag să fim împreună în ziua noastră specială! 💫
+    </p>
+
+    <form id="rsvp-form">
+        <select name="prezenta" required>
+            <option value="">Vei fi prezent?</option>
+            <option value="Da">Da</option>
+            <option value="Nu">Nu</option>
+        </select>
+        <input type="text" name="nume" placeholder="Nume" required>
+        <input type="text" name="prenume" placeholder="Prenume" required>
+        <input type="number" name="nr_persoane" placeholder="Număr persoane" min="1" required>
+        <button type="submit">Trimite RSVP</button>
+    </form>
+    <p id="status" style="margin-top:10px;"></p>
+</div>
+
+<!-- Muzică de fundal -->
+<audio id="bgMusic" src="violina.mp3" loop></audio>
+
+<script>
+/* === Canvas Animat Frunze Neon Futurist === */
+const canvas = document.getElementById('forest-bg');
+const ctx = canvas.getContext('2d');
+let W = canvas.width = window.innerWidth;
+let H = canvas.height = window.innerHeight;
+
+let mouseX = 0.5, mouseY = 0.5;
+window.addEventListener('mousemove', e => { mouseX = e.clientX / W; mouseY = e.clientY / H; });
+window.addEventListener('touchmove', e => { mouseX = e.touches[0].clientX / W; mouseY = e.touches[0].clientY / H; });
+
+class NeonLeaf {
+    constructor() { this.reset(); }
+    reset() {
+        this.x = Math.random() * W;
+        this.y = Math.random() * H;
+        this.size = 8 + Math.random() * 25;
+        this.speedY = 0.5 + Math.random() * 1.5;
+        this.speedX = (Math.random() * 0.5 - 0.25);
+        this.angle = Math.random() * 2 * Math.PI;
+        this.angularSpeed = (Math.random() * 0.04) - 0.02;
+        const greens = [0,255,170];
+        this.color = rgba(${greens[0]},${greens[1]},${greens[2]},0.9);
+    }
+    update(intensity){
+        this.x += this.speedX * intensity * 3 + (mouseX - 0.5) * 10;
+        this.y -= this.speedY * 0.5 * intensity + (mouseY - 0.5) * 10;
+        this.angle += this.angularSpeed * intensity * 6;
+        if(this.y + this.size < 0) this.y = H + this.size;
+        if(this.x > W) this.x = 0;
+        if(this.x < 0) this.x = W;
+    }
+    draw(){
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate(this.angle);
+        ctx.shadowColor = '#00ffcc';
+        ctx.shadowBlur = 20;
+        ctx.fillStyle = this.color;
+        ctx.beginPath();
+        ctx.ellipse(0,0,this.size*0.5,this.size,0,0,2*Math.PI);
+        ctx.fill();
+        ctx.restore();
+    }
+}
+
+const leafCount = W < 768 ? 30 : 60;
+const leaves = [];
+for(let i=0;i<leafCount;i++) leaves.push(new NeonLeaf());
+
+function animate() {
+    ctx.clearRect(0,0,W,H);
+    for(let l of leaves){ l.update(1); l.draw(); }
+    requestAnimationFrame(animate);
+}
+animate();
+window.addEventListener('resize',()=>{ W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; });
+
+/* === Muzică autoplay sigur pentru mobil === */
+const bgMusic = document.getElementById('bgMusic');
+function startMusic(){
+    bgMusic.play().catch(()=>{});
+    window.removeEventListener('touchstart', startMusic);
+    window.removeEventListener('click', startMusic);
+}
+window.addEventListener('load', () => bgMusic.play().catch(startMusic));
+window.addEventListener('touchstart', startMusic);
+window.addEventListener('click', startMusic);
+
+/* === Formular Google Sheets === */
+const form = document.getElementById('rsvp-form');
+const status = document.getElementById('status');
+const scriptURL = 'https://script.google.com/macros/s/AKfycbw8wH4qKmDnS3tfoUzxsqJYsR9TdYObS6aXosISHWK3AUknjLlMHwZhPCDG3GBT6Abi/exec';
+
+form.addEventListener('submit', e => {
+    e.preventDefault();
+    fetch(scriptURL, { method:'POST', body: new FormData(form)})
+        .then(response => { status.textContent = 'RSVP trimis cu succes!'; form.reset(); })
+        .catch(error => { status.textContent = 'Eroare la trimitere, încearcă din nou.'; console.error(error); });
+});
+</script>
+
+</body>
+</html>
